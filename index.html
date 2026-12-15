@@ -41,6 +41,7 @@
 
   button, input, textarea, select { font: inherit; }
   button { cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
 
   #custom-modal.hidden, #err-banner.hidden { display: none !important; }
 
@@ -76,7 +77,7 @@
   .neo-btn-blue { background: var(--blue); color: var(--ink); }
   .neo-btn-pink { background: var(--pink); color: var(--ink); }
 
-  input[type=number], input[type=text], select, textarea {
+  input[type=number], input[type=text], input[type=password], select, textarea {
     border: var(--border);
     background: #fff;
     border-radius: 12px;
@@ -90,11 +91,14 @@
     width: 100%;
   }
   @media (min-width: 640px) {
-    input[type=number], input[type=text], select, textarea { font-size: 14px; }
+    input[type=number], input[type=text], input[type=password], select, textarea { font-size: 14px; }
   }
   input:focus, textarea:focus, select:focus {
     background: #fffdf0;
     box-shadow: 3px 3px 0px #172923;
+  }
+  input[type=checkbox] {
+    width: 22px; height: 22px; accent-color: #172923; flex-shrink: 0;
   }
 
   #global-date {
@@ -142,7 +146,7 @@
     color: var(--muted);
     border-radius: 12px;
     flex: 1;
-    min-width: 52px;
+    min-width: 44px;
     max-width: 70px;
     padding: 6px 2px;
     font-size: 9px;
@@ -213,6 +217,32 @@
     gap: 4px;
     box-shadow: 2px 2px 0px var(--ink);
   }
+
+  .gram-total {
+    background: #fff3bf;
+    border: 2px dashed #172923;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ocr-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: #fcf8f2;
+    border: 2px solid #172923;
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 2px 2px 0 #172923;
+  }
+  .ocr-row.unmatched { background: #fff0f0; }
 </style>
 </head>
 <body>
@@ -228,7 +258,7 @@
   <div class="max-w-2xl mx-auto flex justify-between items-center relative z-10">
     <div>
       <div class="flex items-center gap-2 mb-1">
-        <span class="bg-black text-yellow-300 text-[10px] uppercase font-black px-2 py-0.5 rounded-full border border-black"> V2.1 Anying</span>
+        <span class="bg-black text-yellow-300 text-[10px] uppercase font-black px-2 py-0.5 rounded-full border border-black"> V2.2 Anying</span>
         <span class="text-xs font-extrabold text-[#2a4439]">CATATAN HARIAN OPERASIONAL</span>
       </div>
       <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#172923]">🍳 DADAR BEREDAR</h1>
@@ -422,7 +452,7 @@
       <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b-2 border-[#172923]">
         <div>
           <h2 class="text-lg sm:text-xl font-black text-[#172923] flex items-center gap-2">⚖️ Gramasi Prosesan</h2>
-          <p class="text-xs font-bold text-[#5e6d67] mt-1">Tekan <b>+ Tambah</b> untuk membuat baris input baru.</p>
+          <p class="text-xs font-bold text-[#5e6d67] mt-1">Tekan <b>+ Tambah</b> untuk baris baru. Semua baris otomatis dijumlah di <b>Total</b>. Kolom paket juga bisa diisi penjumlahan, contoh <b>2+3</b>.</p>
         </div>
         <span class="badge-tag bg-[#a5d8ff]">GRAMASI</span>
       </div>
@@ -443,24 +473,97 @@
       <div class="space-y-6">
         <div>
           <div class="text-xs font-black uppercase text-[#172923] bg-[#ffd43b] px-2.5 py-1 rounded-md border border-[#172923] inline-block mb-3">Sisa Osengan (gr)</div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div><label class="text-[11px] font-extrabold block mb-1">Ayam Suwir</label><input type="number" step="any" id="sisa-oseng-suwir" placeholder="0"></div>
-            <div><label class="text-[11px] font-extrabold block mb-1">Cumi</label><input type="number" step="any" id="sisa-oseng-cumi" placeholder="0"></div>
-            <div><label class="text-[11px] font-extrabold block mb-1">Ceker</label><input type="number" step="any" id="sisa-oseng-ceker" placeholder="0"></div>
-            <div><label class="text-[11px] font-extrabold block mb-1">Kulit</label><input type="number" step="any" id="sisa-oseng-kulit" placeholder="0"></div>
-            <div><label class="text-[11px] font-extrabold block mb-1">Paru</label><input type="number" step="any" id="sisa-oseng-paru" placeholder="0"></div>
-          </div>
+          <div id="sisa-oseng-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
         </div>
         <div>
           <div class="text-xs font-black uppercase text-[#172923] bg-[#b2f2bb] px-2.5 py-1 rounded-md border border-[#172923] inline-block mb-3">Sisa Bahan DP Terbuka (gr)</div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div><label class="text-[11px] font-extrabold block mb-1">Ayam Suwir</label><input type="number" step="any" id="sisa-dpbuka-suwir" placeholder="0"></div>
-            <div><label class="text-[11px] font-extrabold block mb-1">Cumi</label><input type="number" step="any" id="sisa-dpbuka-cumi" placeholder="0"></div>
-            <div><label class="text-[11px] font-extrabold block mb-1">Ceker</label><input type="number" step="any" id="sisa-dpbuka-ceker" placeholder="0"></div>
-            <div><label class="text-[11px] font-extrabold block mb-1">Kulit</label><input type="number" step="any" id="sisa-dpbuka-kulit" placeholder="0"></div>
-            <div><label class="text-[11px] font-extrabold block mb-1">Paru</label><input type="number" step="any" id="sisa-dpbuka-paru" placeholder="0"></div>
-          </div>
+          <div id="sisa-dpbuka-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: SCAN OCR -->
+  <section id="tab-scan" class="tab">
+    <div class="neo-card p-4 sm:p-6 mb-5 space-y-5">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b-2 border-[#172923]">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-[#172923] flex items-center gap-2">📷 Scan Foto (OCR)</h2>
+          <p class="text-xs font-bold text-[#5e6d67] mt-1">Foto catatan, angka terbaca otomatis, lalu langsung masuk ke form.</p>
+        </div>
+        <span class="badge-tag bg-[#b2f2bb]">OCR</span>
+      </div>
+
+      <div>
+        <label for="ocr-target" class="text-[11px] font-extrabold block mb-1">1. Foto ini untuk bagian apa?</label>
+        <select id="ocr-target">
+          <option value="stok">📋 Sisa Stok Closing</option>
+          <option value="pasar">🥬 Sisa Stok Pasar</option>
+          <option value="datang">🚚 Datang Pasar</option>
+          <option value="gramasi">⚖️ Gramasi Prosesan</option>
+          <option value="sisadp">📦 Sisa Osengan & Bahan DP</option>
+          <option value="pakai">⚙️ Pemakaian DP, Telur & Dapur</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="text-[11px] font-extrabold mb-1">2. Ambil foto</div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="ocr-cam" class="neo-btn neo-btn-yellow py-4 text-sm">📷 Foto Sekarang</button>
+          <button type="button" id="ocr-gal" class="neo-btn neo-btn-blue py-4 text-sm">🖼️ Dari Galeri</button>
+        </div>
+        <input type="file" id="ocr-file-cam" accept="image/*" capture="environment" class="hidden">
+        <input type="file" id="ocr-file-gal" accept="image/*" class="hidden">
+      </div>
+
+      <div class="space-y-2">
+        <label class="flex items-center gap-3 text-xs font-extrabold"><input type="checkbox" id="ocr-auto"> Langsung terapkan ke form (tanpa cek dulu)</label>
+        <label class="flex items-center gap-3 text-xs font-extrabold"><input type="checkbox" id="ocr-genreport"> Langsung buat laporan setelah diterapkan</label>
+      </div>
+
+      <details class="border-2 border-[#172923] rounded-xl p-3 bg-[#fcf8f2]">
+        <summary class="text-xs font-black cursor-pointer">⚙️ Pengaturan mesin OCR</summary>
+        <div class="space-y-3 mt-3">
+          <div>
+            <label for="ocr-engine" class="text-[11px] font-extrabold block mb-1">Mesin OCR</label>
+            <select id="ocr-engine">
+              <option value="tesseract">Tesseract</option>
+              <option value="claude">Claude Vision</option>
+            </select>
+          </div>
+          <div>
+            <label for="ocr-key" class="text-[11px] font-extrabold block mb-1">API key</label>
+            <input type="password" id="ocr-key" placeholder="sk-ant-..." autocomplete="off">
+          </div>
+          <div>
+            <label for="ocr-model" class="text-[11px] font-extrabold block mb-1">Model Claude</label>
+            <input type="text" id="ocr-model" placeholder="claude-sonnet-5-5" autocomplete="off">
+          </div>
+          <p class="text-[11px] font-bold text-[#5e6d67] leading-relaxed">API key anthropic untuk OCR</p>
+          <button type="button" id="ocr-clearkey" class="neo-btn bg-white px-3 py-2 text-[11px]">Hapus API key</button>
+        </div>
+      </details>
+
+      <div id="ocr-progress-wrap" class="hidden space-y-2">
+        <div id="ocr-status" class="text-xs font-extrabold"></div>
+        <div class="h-3 border-2 border-[#172923] rounded-full bg-white overflow-hidden"><div id="ocr-bar" class="h-full bg-[#ffd43b]" style="width:0%"></div></div>
+      </div>
+
+      <img id="ocr-preview" alt="Pratinjau foto" class="hidden w-full rounded-xl border-2 border-[#172923]">
+
+      <div id="ocr-rawwrap" class="hidden">
+        <div class="text-[11px] font-extrabold mb-1">Teks hasil baca (boleh diedit, lalu proses ulang)</div>
+        <textarea id="ocr-raw" class="report-box w-full" placeholder="Hasil teks OCR muncul di sini..."></textarea>
+        <div class="mt-2 flex justify-end">
+          <button type="button" id="ocr-reparse" class="neo-btn neo-btn-mint px-4 py-2 text-xs">🔄 Proses Ulang Teks</button>
+        </div>
+      </div>
+
+      <div id="ocr-review" class="hidden space-y-3">
+        <div class="text-xs font-black uppercase text-[#172923] bg-[#ffd43b] px-2.5 py-1 rounded-md border border-[#172923] inline-block">3. Cek hasil</div>
+        <div id="ocr-info" class="text-xs font-bold text-[#5e6d67]"></div>
+        <div id="ocr-rows" class="space-y-2"></div>
+        <button type="button" id="ocr-apply" class="neo-btn neo-btn-yellow w-full py-4 text-sm shadow-[4px_4px_0px_#172923]">✅ Terapkan ke Form</button>
       </div>
     </div>
   </section>
@@ -550,6 +653,7 @@
   <button class="nav-btn" data-tab="pasar"><span class="nav-icon">🥬</span>Pasar</button>
   <button class="nav-btn" data-tab="datang"><span class="nav-icon">🚚</span>Datang</button>
   <button class="nav-btn" data-tab="gramasi"><span class="nav-icon">⚖️</span>Gramasi</button>
+  <button class="nav-btn" data-tab="scan"><span class="nav-icon">📷</span>Scan</button>
   <button class="nav-btn" data-tab="laporan"><span class="nav-icon">📝</span>Laporan</button>
 </nav>
 
@@ -568,6 +672,7 @@
 
 <script>
 const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function showErr(msg){
   try{
@@ -594,22 +699,49 @@ let pasarItems = [["CABE IJO LALAP","g"],["CABAI MERAH BESAR","g"],["BAWANG PUTI
 // Urutkan pasarItems sesuai Alphabet (A-Z)
 pasarItems.sort((a, b) => a[0].localeCompare(b[0]));
 
-const dpItems = ["Cumi","Ceker","Kulit","A.suwir","Paru"];
+/* ---------- BAHAN DP / OSENGAN (satu sumber data) ----------
+   Untuk menambah bahan baru, cukup tambah di ALIAS + tiga daftar di bawah. */
+const ALIAS = {
+  suwir:["a.suwir","ayam suwir","suwir"],
+  kulit:["kulit"],
+  cumi:["cumi"],
+  paru:["paru"],
+  ceker:["ceker"],
+  udang:["udang"],
+  rangu:["tulang rangu","t.rangu","t rangu","rangu"]
+};
 
-// Sesuai format laporan Gramasi yang diminta: A.suwir, Kulit, Cumi, Paru, Ceker
+// Pencatatan DP (operasional). id dipertahankan agar data lama tetap terbaca.
+const dpItems = [
+  {id:"Cumi",bid:"cumi",label:"Cumi"},
+  {id:"Ceker",bid:"ceker",label:"Ceker"},
+  {id:"Kulit",bid:"kulit",label:"Kulit"},
+  {id:"A.suwir",bid:"suwir",label:"A.suwir"},
+  {id:"Paru",bid:"paru",label:"Paru"},
+  {id:"Udang",bid:"udang",label:"Udang"},
+  {id:"Tulang-Rangu",bid:"rangu",label:"Tulang Rangu"}
+];
+
+// Gramasi prosesan: urutan sesuai format laporan
 const osengItems = [
   { id: 'suwir', name: 'Oseng Ayam Suwir', reportName: 'A.suwir', note: '' },
   { id: 'kulit', name: 'Oseng Kulit', reportName: 'Kulit', note: '' },
   { id: 'cumi', name: 'Oseng Cumi', reportName: 'Cumi', note: '' },
   { id: 'paru', name: 'Oseng Paru', reportName: 'Paru', note: '' },
-  { id: 'ceker', name: 'Oseng Ceker', reportName: 'Ceker', note: '' }
+  { id: 'ceker', name: 'Oseng Ceker', reportName: 'Ceker', note: '' },
+  { id: 'udang', name: 'Oseng Udang', reportName: 'Udang', note: '' },
+  { id: 'rangu', name: 'Oseng Tulang Rangu', reportName: 'Tulang Rangu', note: '' }
 ];
+
+// Sisa osengan & sisa DP terbuka
 const sisaItems = [
   { id: 'suwir', label: 'Ayam suwir' },
   { id: 'cumi', label: 'Cumi' },
   { id: 'ceker', label: 'Ceker' },
   { id: 'kulit', label: 'Kulit' },
-  { id: 'paru', label: 'Paru' }
+  { id: 'paru', label: 'Paru' },
+  { id: 'udang', label: 'Udang' },
+  { id: 'rangu', label: 'Tulang rangu' }
 ];
 
 const itemUnit={}; stokGroups.forEach(g=>g.items.forEach(([n,u])=>itemUnit[n]=u));
@@ -632,7 +764,8 @@ const Store=(()=>{
   };
 })();
 
-function isSavable(el){ return !!el && !el.readOnly && el.type!=="file" && !el.id.startsWith("search-"); }
+// Input OCR (pengaturan, API key, teks mentah) tidak ikut disimpan di data shift
+function isSavable(el){ return !!el && !el.readOnly && el.type!=="file" && !el.id.startsWith("search-") && !el.id.startsWith("ocr-"); }
 
 function setStatus(){
   const el=$("save-status"); if(!el) return;
@@ -644,22 +777,19 @@ function setStatus(){
 function saveState(){
   const data={};
   document.querySelectorAll("input[id],textarea[id],select[id]").forEach(el=>{
-    // Kecualikan input gramasi dinamis karena akan ditangani terpisah via array _gramasi
     if(isSavable(el) && !["global-shift","global-pos"].includes(el.id) && !el.classList.contains("gram-input") && !el.classList.contains("pkt-input")) {
       data[el.id]=el.value;
     }
   });
   data._shift=$("global-shift").value;
   data._pos=$("global-pos").value;
-  
-  // Save Gramasi array
+
   const gramasiData = {};
   osengItems.forEach(item => {
     const arr = [];
     const container = $(`rows-${item.id}`);
     if(container) {
-      const rows = container.querySelectorAll('.gramasi-row');
-      rows.forEach(row => {
+      container.querySelectorAll('.gramasi-row').forEach(row => {
         arr.push({
           gr: row.querySelector('.gram-input').value,
           pkt: row.querySelector('.pkt-input').value
@@ -677,28 +807,24 @@ function saveState(){
 function restoreState(){
   let raw=Store.get(storageKey), data={};
   try{ data=JSON.parse(raw||"{}")||{}; }catch(e){}
-  
+
   const setVal=(id,v)=>{try{const el=$(id);if(isSavable(el) && typeof v==="string")el.value=v;}catch(e){}};
   if(data._shift) setVal("global-shift",data._shift);
   if(data._pos) setVal("global-pos",data._pos);
   Object.keys(data).forEach(id=>{ if(id.charAt(0)!=="_") setVal(id,data[id]); });
-  
-  // Restore Gramasi Dynamic rows
+
   if(data._gramasi) {
     osengItems.forEach(item => {
       const arr = data._gramasi[item.id] || [];
       const container = $(`rows-${item.id}`);
       if(container) {
-        container.innerHTML = ""; // Hapus default
-        if(arr.length === 0) {
-          addGramasiRow(item.id);
-        } else {
-          arr.forEach(r => addGramasiRow(item.id, r.gr, r.pkt));
-        }
+        container.innerHTML = "";
+        if(arr.length === 0) addGramasiRow(item.id);
+        else arr.forEach(r => addGramasiRow(item.id, r.gr, r.pkt));
       }
     });
   }
-  
+
   if(!$("global-date").value) $("global-date").value=todayISO();
 }
 
@@ -722,6 +848,44 @@ function getSelectedDate(){
 function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
 function val(id){const el=$(id);return el && el.value.trim()!==""?el.value.trim():""}
 
+/* ---------- PENJUMLAHAN GRAMASI ---------- */
+// Menerima "100", "2,5" atau penjumlahan "2+3" / "1,5+2"
+function evalSum(s){
+  s=String(s==null?"":s).trim();
+  if(!s) return NaN;
+  let t=0;
+  for(const p of s.split("+")){
+    const n=parseFloat(p.trim().replace(",","."));
+    if(isNaN(n)) return NaN;
+    t+=n;
+  }
+  return t;
+}
+function r2(n){ return Math.round(n*100)/100; }
+
+function gramasiTotals(itemId){
+  let gr=0, pkt=0, rows=0;
+  const container=$(`rows-${itemId}`);
+  if(container){
+    container.querySelectorAll(".gramasi-row").forEach(row=>{
+      const g=evalSum(row.querySelector(".gram-input").value);
+      const p=evalSum(row.querySelector(".pkt-input").value);
+      if(!isNaN(g)) gr+=g;
+      if(!isNaN(p)) pkt+=p;
+      if(!isNaN(g)||!isNaN(p)) rows++;
+    });
+  }
+  return {gr:r2(gr), pkt:r2(pkt), rows};
+}
+
+function updateGramasiTotals(){
+  osengItems.forEach(item=>{
+    const el=$(`total-${item.id}`); if(!el) return;
+    const t=gramasiTotals(item.id);
+    el.innerHTML=`<span>TOTAL (${t.rows} baris)</span><span>${t.gr} g ➡️ ${t.pkt} pkt</span>`;
+  });
+}
+
 /* ---------- DYNAMIC GRAMASI BUILDER ---------- */
 function addGramasiRow(itemId, grVal = '', pktVal = '') {
   const container = $(`rows-${itemId}`);
@@ -729,20 +893,30 @@ function addGramasiRow(itemId, grVal = '', pktVal = '') {
   const div = document.createElement('div');
   div.className = "flex gap-2 items-center mb-2.5 gramasi-row";
   div.innerHTML = `
-    <input type="number" step="any" class="gram-input w-full text-center" placeholder="Gram (g)" value="${grVal}">
+    <input type="number" step="any" inputmode="decimal" class="gram-input w-full text-center" placeholder="Gram (g)" value="${esc(grVal)}">
     <span class="text-xs font-black text-[#172923]">➡️</span>
-    <input type="text" step="any" class="pkt-input w-full text-center" placeholder="Paket (pkt)" value="${pktVal}">
+    <input type="text" inputmode="decimal" class="pkt-input w-full text-center" placeholder="Paket (pkt)" value="${esc(pktVal)}">
     <button type="button" class="neo-btn bg-red-100 text-red-600 px-3 py-2 text-[10px] border-red-600" onclick="this.parentElement.remove(); saveState();" title="Hapus Baris">✕</button>
   `;
   container.appendChild(div);
+}
+
+// Isi baris kosong dulu, kalau tidak ada baru tambah baris baru (dipakai OCR)
+function appendGramasi(itemId, gr, pkt){
+  const container=$(`rows-${itemId}`); if(!container) return;
+  const empty=[...container.querySelectorAll(".gramasi-row")].find(r=>!r.querySelector(".gram-input").value.trim() && !r.querySelector(".pkt-input").value.trim());
+  if(empty){
+    empty.querySelector(".gram-input").value=gr;
+    empty.querySelector(".pkt-input").value=pkt;
+  } else addGramasiRow(itemId,gr,pkt);
 }
 
 /* ---------- RENDER UI ---------- */
 function renderDynamicInputs(){
   $("dp-inputs").innerHTML=dpItems.map(item=>`
     <div class="flex items-center justify-between gap-3 bg-[#fcf8f2] p-3 rounded-xl border-2 border-[#172923] shadow-[2px_2px_0px_#172923]">
-      <label for="dp-${item}" class="text-xs font-black uppercase text-[#172923] flex-1">${item}</label>
-      <input id="dp-${item}" type="text" min="0" placeholder="0" inputmode="decimal" class="w-32 text-center">
+      <label for="dp-${item.id}" class="text-xs font-black uppercase text-[#172923] flex-1">${item.label}</label>
+      <input id="dp-${item.id}" type="text" min="0" placeholder="0" inputmode="decimal" class="w-32 text-center">
     </div>
   `).join("");
 
@@ -755,11 +929,15 @@ function renderDynamicInputs(){
         <button type="button" onclick="addGramasiRow('${item.id}'); saveState();" class="neo-btn bg-white px-3 py-1.5 text-[10px] font-black border-[#172923]">+ Tambah</button>
       </div>
       <div id="rows-${item.id}" class="space-y-1"></div>
+      <div id="total-${item.id}" class="gram-total"></div>
     </div>
   `).join("");
-  
-  // Set default initial 1 row for each oseng item
+
   osengItems.forEach(item => addGramasiRow(item.id));
+
+  const sisaGrid=pref=>sisaItems.map(i=>`<div><label class="text-[11px] font-extrabold block mb-1">${i.label}</label><input type="number" step="any" id="${pref}-${i.id}" placeholder="0"></div>`).join("");
+  $("sisa-oseng-grid").innerHTML=sisaGrid("sisa-oseng");
+  $("sisa-dpbuka-grid").innerHTML=sisaGrid("sisa-dpbuka");
 
   $("stok-groups-container").innerHTML=stokGroups.map((g,idx)=>`
     <div class="bg-[#fcf8f2] border-2 border-[#172923] p-4 rounded-xl shadow-[3px_3px_0px_#172923] space-y-3" data-stock-group="${idx}">
@@ -800,6 +978,7 @@ function updateSummary(){
   $("sum-stok").textContent=flatStokList.filter(n=>val(`input-stok-${n}`)!=="").length;
   $("sum-pasar").textContent=`${pasarItems.filter(([n])=>val(`pasar-${slug(n)}`)!=="").length}/${pasarItems.length}`;
   $("sum-datang").textContent=`${pasarItems.filter(([n])=>val(`datang-${slug(n)}`)!=="").length}/${pasarItems.length}`;
+  updateGramasiTotals();
 }
 
 function switchTab(id){
@@ -818,40 +997,30 @@ function generateReports(){
   const namaBulanIndo = ["JANUARI","FEBRUARI","MARET","APRIL","MEI","JUNI","JULI","AGUSTUS","SEPTEMBER","OKTOBER","NOVEMBER","DESEMBER"];
   const tglFull = `${sel.getDate()} ${namaBulanIndo[sel.getMonth()]} ${sel.getFullYear()}`;
 
-  // 1. GRAMASI
-  // Format target:
-  // *GRAMASI OSENGAN SHIFT SORE*
-  // Tanggal : 24-10-2026
-  // A.suwir : 
-  // - 100 g ➡️ 2 pkt
-  // Total : 100 g ➡️ 2 pkt
-  
+  // 1. GRAMASI (semua baris dijumlah per bahan)
   let gramasi = `*GRAMASI OSENGAN SHIFT ${shift.toUpperCase()}*\nTanggal : ${tglStr}\n`;
   osengItems.forEach(item => {
     let itemLines = "";
     let totalPkt = 0, totalGr = 0;
     const container = $(`rows-${item.id}`);
     if(container) {
-      const rows = container.querySelectorAll('.gramasi-row');
-      rows.forEach(row => {
+      container.querySelectorAll('.gramasi-row').forEach(row => {
         const gr = row.querySelector('.gram-input').value.trim();
         const pkt = row.querySelector('.pkt-input').value.trim();
-        
         if(pkt && gr) {
-          let pktNum = parseFloat(pkt.replace(',', '.'));
-          let grNum = parseFloat(gr.replace(',', '.'));
+          const pktNum = evalSum(pkt);
+          const grNum = evalSum(gr);
           if(!isNaN(pktNum) && !isNaN(grNum)){
-            itemLines += `- ${grNum} g ➡️ ${pktNum} pkt\n`;
+            itemLines += `- ${r2(grNum)} g ➡️ ${r2(pktNum)} pkt\n`;
             totalPkt += pktNum;
             totalGr += grNum;
           }
         }
       });
     }
-    
     gramasi += `${item.reportName} :\n`;
     if(itemLines) gramasi += itemLines;
-    gramasi += `Total : ${totalGr} g ➡️ ${totalPkt} pkt\n`;
+    gramasi += `Total : ${r2(totalGr)} g ➡️ ${r2(totalPkt)} pkt\n`;
   });
   $("output-gramasi").value = gramasi.trim();
 
@@ -894,14 +1063,14 @@ function generateReports(){
 
   // 6. PEMAKAIAN OPERASIONAL (Gabungan)
   let pakai=`*PEMAKAIAN DP, TELUR DAN GUDANG SHIFT ${shift} TGL ${tglStr}*\n\n*PEMAKAIAN DP*\n`;
-  dpItems.forEach(i=>pakai+=`${i} : ${val(`dp-${i}`)||"-"}\n`);
-  
+  dpItems.forEach(i=>pakai+=`${i.label} : ${val(`dp-${i.id}`)||"-"}\n`);
+
   pakai+=`\n*PENGAMBILAN TELUR*\n${val("val-pengambilan-telur")||"-"} butir\n\n*PEMAKAIAN TELUR DADAR*\n${val("val-pemakaian-telur-dadar")||"-"} batch\n\n*SISA TELUR*\n${val("val-sisa-telur")||"-"} butir\n\n`;
-  
+
   pakai+=`\n*CEKER CRISPY*\nShift : ${shift.toLowerCase()} \nTgl : ${tglStr}\n\nPemakaian : ${val("cc-pakai")||"-"} porsi\nProses : ${val("cc-proses")||"-"}\nSisa : ${val("cc-sisa")||"-"}\n\n*DAPUR BELAKANG*\n${val("dapur-belakang-lain")||"-"}\n\n`;
-  
+
   pakai+=`*DAPUR DEPAN*\n\n*DADAR JAGUNG*\n${val("dd-batch")||"-"} batch\n\n*CEPLOK*\n${val("ceplok-val")||"-"}\n\n*GUDANG*\n${val("gudang-pemakaian-lain")||"-"}`;
-  
+
   $("output-pemakaian").value=pakai.trim();
 
   saveState(); switchTab("laporan");
@@ -918,8 +1087,7 @@ async function copyText(id){
 
 async function doReset(){
   document.querySelectorAll("input[id],textarea[id]").forEach(el=>{ if(isSavable(el) && el.id!=="global-date") el.value=""; });
-  
-  // Reset baris gramasi ke 1 baris kosong per osengan
+
   osengItems.forEach(item => {
     const container = $(`rows-${item.id}`);
     if(container) { container.innerHTML = ""; addGramasiRow(item.id); }
@@ -929,12 +1097,395 @@ async function doReset(){
   saveState(); switchTab("operasional");
 }
 
+/* =====================================================================
+   OCR: foto → teks → parser → review → isi form
+   ===================================================================== */
+const OCR_KEY="gudang-harian-ocr-v1";
+const ocrSettings={engine:"tesseract",apiKey:"",model:"claude-sonnet-5-5",auto:false,genreport:false,target:"stok"};
+try{ Object.assign(ocrSettings, JSON.parse(Store.get(OCR_KEY)||"{}")||{}); }catch(e){}
+function saveOcrSettings(){ Store.set(OCR_KEY,JSON.stringify(ocrSettings)); }
+
+/* ----- pencocokan nama (fuzzy) ----- */
+function normStr(s){ return String(s).toLowerCase().replace(/[^a-z0-9]/g,""); }
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
+  let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){
+    const c=[i];
+    for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+    p=c;
+  }
+  return p[n];
+}
+function sim(a,b){
+  a=normStr(a); b=normStr(b);
+  if(!a||!b) return 0;
+  if(a===b) return 1;
+  const sh=a.length<b.length?a:b, lg=a.length<b.length?b:a;
+  if(sh.length>=4 && lg.includes(sh)) return Math.min(0.95,0.6+0.4*sh.length/lg.length);
+  return 1-lev(a,b)/Math.max(a.length,b.length);
+}
+function bestMatch(label,cands){
+  let best=null,bs=0;
+  for(const c of cands){
+    for(const n of [c.label,...(c.aliases||[])]){
+      const s=sim(label,n);
+      if(s>bs){bs=s;best=c;}
+    }
+  }
+  return bs>=0.72?best:null;
+}
+
+/* ----- daftar kandidat per jenis foto ----- */
+function ocrCandidates(target,section){
+  if(target==="stok") return flatStokList.map(n=>({key:"input-stok-"+n,label:n,unit:itemUnit[n]||"pcs",aliases:[]}));
+  if(target==="pasar") return pasarItems.map(([n,u])=>({key:"pasar-"+slug(n),label:n,unit:u,aliases:[]}));
+  if(target==="datang") return pasarItems.map(([n,u])=>({key:"datang-"+slug(n),label:n,unit:u,aliases:[]}));
+  if(target==="sisadp"){
+    const pref=section==="dpbuka"?"sisa-dpbuka-":"sisa-oseng-";
+    return sisaItems.map(i=>({key:pref+i.id,label:i.label,unit:"gr",aliases:ALIAS[i.id]||[]}));
+  }
+  if(target==="pakai"){
+    const c=dpItems.map(i=>({key:"dp-"+i.id,label:"DP "+i.label,unit:"",aliases:[i.label,...(ALIAS[i.bid]||[])]}));
+    c.push(
+      {key:"val-pengambilan-telur",label:"Pengambilan telur (butir)",unit:"butir",aliases:["pengambilan telur","ambil telur"]},
+      {key:"val-pemakaian-telur-dadar",label:"Pemakaian telur dadar (batch)",unit:"batch",aliases:["pemakaian telur dadar","telur dadar"]},
+      {key:"val-sisa-telur",label:"Sisa telur (butir)",unit:"butir",aliases:["sisa telur"]},
+      {key:"cc-pakai",label:"Ceker crispy: pakai",unit:"porsi",aliases:["ceker crispy","ceker crispy pakai","ceker crispy pemakaian"]},
+      {key:"cc-proses",label:"Ceker crispy: proses",unit:"",aliases:["ceker crispy proses"]},
+      {key:"cc-sisa",label:"Ceker crispy: sisa",unit:"",aliases:["ceker crispy sisa"]},
+      {key:"dd-batch",label:"Dadar jagung (batch)",unit:"batch",aliases:["dadar jagung"]},
+      {key:"ceplok-val",label:"Ceplok",unit:"",aliases:["ceplok"]}
+    );
+    return c;
+  }
+  return [];
+}
+// Untuk dropdown koreksi manual di layar review
+function ocrSelectCandidates(target){
+  if(target==="sisadp"){
+    return [
+      ...ocrCandidates("sisadp","oseng").map(c=>({...c,label:"Osengan: "+c.label})),
+      ...ocrCandidates("sisadp","dpbuka").map(c=>({...c,label:"DP buka: "+c.label}))
+    ];
+  }
+  return ocrCandidates(target);
+}
+function ocrHintNames(target){
+  if(target==="gramasi") return osengItems.map(o=>o.reportName);
+  return [...new Set(ocrSelectCandidates(target).map(c=>c.label.replace(/^(Osengan|DP buka): /,"")))];
+}
+
+/* ----- parsing angka ----- */
+const UNIT_RX="(?:kg|gram|gr|g|pcs|pack|pak|pkt|butir|porsi|batch|ikat|ml|l)";
+function parseNumToken(t){
+  t=String(t).trim();
+  if(/^\d{1,3}(\.\d{3})+$/.test(t)) return Number(t.replace(/\./g,""));
+  if(/^\d{1,3}(,\d{3})+$/.test(t)) return Number(t.replace(/,/g,""));
+  const n=Number(t.replace(",","."));
+  return isNaN(n)?NaN:n;
+}
+function convertUnit(num,unit,fieldUnit){
+  if(unit==="kg" && (fieldUnit==="g"||fieldUnit==="gr")) return num*1000;
+  return num;
+}
+function cleanLines(text){
+  return String(text).split(/\r?\n/).map(s=>s.replace(/[*_`~•]/g,"").replace(/\s+/g," ").trim()).filter(Boolean);
+}
+
+/* ----- parser umum: "NAMA : jumlah" atau "NAMA jumlah" atau judul lalu angka di baris berikutnya ----- */
+function parseGeneric(text,target){
+  const out=[];
+  let pending="", section="oseng";
+  const valRx=new RegExp("^[\\s:=\\-–]*(\\d+(?:[.,]\\d+)*)(?:\\s*("+UNIT_RX+")\\b)?","i");
+  for(const line of cleanLines(text)){
+    if(/^(tanggal|tgl|total)\b/i.test(line) || /^pos\b/i.test(line) || /\bshift\b/i.test(line) && !/:\s*\d/.test(line) || /^list\b/i.test(line)) { pending=""; continue; }
+    if(/^shift\b/i.test(line)) continue;
+
+    if(target==="sisadp"){
+      const hasVal=/:\s*\d/.test(line);
+      if(!hasVal && /oseng/i.test(line)){ section="oseng"; pending=""; continue; }
+      if(!hasVal && /buka/i.test(line)){ section="dpbuka"; pending=""; continue; }
+    }
+
+    let label="", valText="", raw=line;
+    const ci=line.lastIndexOf(":");
+    if(ci>0){
+      label=line.slice(0,ci).trim(); valText=line.slice(ci+1).trim();
+      if(!/\d/.test(valText)){ if(/[a-zA-Z]{3,}/.test(label)) pending=label; continue; }
+    } else {
+      const m=new RegExp("^(.*?[a-zA-Z.)])[\\s=\\-–]+(\\d+(?:[.,]\\d+)*(?:\\s*"+UNIT_RX+")?)\\s*$","i").exec(line);
+      if(m){ label=m[1].trim(); valText=m[2]; }
+      else if(new RegExp("^\\d+(?:[.,]\\d+)*\\s*"+UNIT_RX+"?\\s*$","i").test(line)){
+        if(!pending) continue;
+        label=pending; valText=line; raw=pending+" → "+line;
+      } else {
+        if(/[a-zA-Z]{3,}/.test(line)) pending=line.replace(/[:=\-–]+$/,"").trim();
+        continue;
+      }
+    }
+    pending="";
+    const m2=valRx.exec(valText); if(!m2) continue;
+    const num=parseNumToken(m2[1]); if(isNaN(num)) continue;
+    const unit=(m2[2]||"").toLowerCase();
+    const best=bestMatch(label,ocrCandidates(target,section));
+    const v=best?convertUnit(num,unit,best.unit):num;
+    out.push({raw,key:best?best.key:"",val:String(r2(v))});
+  }
+  return out;
+}
+
+/* ----- parser gramasi: nama bahan sebagai judul, lalu baris "100 g ➡️ 2 pkt" ----- */
+function matchBahan(head){
+  const cands=osengItems.map(o=>({key:o.id,label:o.reportName,aliases:[o.name,...(ALIAS[o.id]||[])]}));
+  const b=bestMatch(head,cands);
+  return b?b.key:null;
+}
+function parseGramasi(text){
+  const rows=[]; let cur=null;
+  for(const line of cleanLines(text)){
+    if(/^total\b/i.test(line) || /\bshift\b/i.test(line) || /^(tanggal|tgl)\b/i.test(line)) continue;
+    const nums=[...line.matchAll(/\d+(?:[.,]\d+)*/g)].map(m=>m[0]);
+    const fd=line.search(/\d/);
+    const head=(fd>=0?line.slice(0,fd):line).replace(/[-–:=>→]+/g," ").trim();
+    if(head && /[a-zA-Z]{3,}/.test(head)){ const id=matchBahan(head); if(id) cur=id; }
+    if(nums.length>=2){
+      const gr=parseNumToken(nums[0]), pkt=parseNumToken(nums[nums.length-1]);
+      rows.push({raw:line,itemId:cur||"",gr:isNaN(gr)?"":String(gr),pkt:isNaN(pkt)?"":String(pkt)});
+    }
+  }
+  return rows;
+}
+
+/* ----- gambar ----- */
+function fileToCanvas(file,maxDim){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      let w=img.naturalWidth,h=img.naturalHeight;
+      const sc=Math.min(1,maxDim/Math.max(w,h));
+      w=Math.round(w*sc); h=Math.round(h*sc);
+      const c=document.createElement("canvas"); c.width=w; c.height=h;
+      c.getContext("2d").drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url); res(c);
+    };
+    img.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error("Foto tidak bisa dibaca. Coba foto lain.")); };
+    img.src=url;
+  });
+}
+function preprocess(src){
+  const c=document.createElement("canvas"); c.width=src.width; c.height=src.height;
+  const x=c.getContext("2d"); x.drawImage(src,0,0);
+  const d=x.getImageData(0,0,c.width,c.height), a=d.data;
+  for(let i=0;i<a.length;i+=4){
+    let g=0.299*a[i]+0.587*a[i+1]+0.114*a[i+2];
+    g=(g-128)*1.35+128; g=g<0?0:g>255?255:g;
+    a[i]=a[i+1]=a[i+2]=g;
+  }
+  x.putImageData(d,0,0); return c;
+}
+
+/* ----- mesin OCR ----- */
+let tessPromise=null;
+function loadTesseract(){
+  if(window.Tesseract) return Promise.resolve();
+  if(tessPromise) return tessPromise;
+  tessPromise=new Promise((res,rej)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+    s.onload=res;
+    s.onerror=()=>{ tessPromise=null; rej(new Error("Mesin OCR gagal dimuat. Cek koneksi internet.")); };
+    document.head.appendChild(s);
+  });
+  return tessPromise;
+}
+async function ocrTesseract(canvas,status){
+  status("Memuat mesin OCR (pertama kali agak lama)…",10);
+  await loadTesseract();
+  const g=preprocess(canvas);
+  const worker=await Tesseract.createWorker("eng",1,{
+    logger:m=>{ if(m.status==="recognizing text") status("Membaca teks… "+Math.round(m.progress*100)+"%",30+m.progress*65); }
+  });
+  try{
+    await worker.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"});
+    const r=await worker.recognize(g);
+    return r.data.text||"";
+  } finally { try{ await worker.terminate(); }catch(e){} }
+}
+async function ocrClaude(canvas,target){
+  if(!ocrSettings.apiKey) throw new Error("API key belum diisi");
+  const b64=canvas.toDataURL("image/jpeg",0.85).split(",")[1];
+  const names=ocrHintNames(target);
+  const prompt=`Ini foto catatan atau laporan operasional dapur restoran (bisa tulisan tangan atau cetakan). Salin semua teks yang terlihat apa adanya, satu baris asli menjadi satu baris keluaran, tanpa penjelasan dan tanpa markdown.\nUntuk daftar barang gunakan format "NAMA : JUMLAH satuan". Untuk gramasi gunakan format "- 100 g ➡️ 2 pkt" di bawah nama bahannya. Angka yang tidak terbaca tulis "-". Perbaiki ejaan nama agar sesuai daftar bila maksudnya jelas.\nDaftar nama yang mungkin muncul: ${names.join(", ")}.`;
+  const res=await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{
+      "content-type":"application/json",
+      "x-api-key":ocrSettings.apiKey,
+      "anthropic-version":"2023-06-01",
+      "anthropic-dangerous-direct-browser-access":"true"
+    },
+    body:JSON.stringify({
+      model:ocrSettings.model||"claude-sonnet-5-5",
+      max_tokens:2000,
+      messages:[{role:"user",content:[
+        {type:"image",source:{type:"base64",media_type:"image/jpeg",data:b64}},
+        {type:"text",text:prompt}
+      ]}]
+    })
+  });
+  if(!res.ok){
+    let t=""; try{ t=(await res.json()).error.message; }catch(e){}
+    throw new Error("Claude API "+res.status+(t?": "+t:""));
+  }
+  const j=await res.json();
+  return (j.content||[]).filter(b=>b.type==="text").map(b=>b.text).join("\n");
+}
+
+/* ----- alur utama ----- */
+function ocrStatus(t,p){
+  $("ocr-progress-wrap").classList.remove("hidden");
+  $("ocr-status").textContent=t;
+  if(typeof p==="number") $("ocr-bar").style.width=Math.max(0,Math.min(100,p))+"%";
+}
+function setOcrBusy(b){
+  ["ocr-cam","ocr-gal","ocr-reparse","ocr-apply"].forEach(id=>{ const el=$(id); if(el) el.disabled=b; });
+}
+async function runOcr(file){
+  if(!file) return;
+  const target=$("ocr-target").value;
+  setOcrBusy(true);
+  try{
+    ocrStatus("Memuat foto…",5);
+    const canvas=await fileToCanvas(file,1800);
+    const pv=$("ocr-preview"); pv.src=canvas.toDataURL("image/jpeg",0.7); pv.classList.remove("hidden");
+    let text="";
+    if(ocrSettings.engine==="claude" && ocrSettings.apiKey){
+      try{ ocrStatus("Membaca foto dengan Claude…",30); text=await ocrClaude(canvas,target); }
+      catch(e){ ocrStatus("Claude gagal ("+e.message+"). Pakai OCR gratis…",15); text=await ocrTesseract(canvas,ocrStatus); }
+    } else text=await ocrTesseract(canvas,ocrStatus);
+    $("ocr-raw").value=text.trim();
+    $("ocr-rawwrap").classList.remove("hidden");
+    ocrStatus(text.trim()?"Selesai. Cek hasil di bawah.":"Tidak ada teks yang terbaca. Coba foto lebih jelas dan terang.",100);
+    renderOcrReview();
+    if(ocrSettings.auto && text.trim()) applyOcr();
+  }catch(e){
+    ocrStatus("⚠️ "+e.message,0);
+  }finally{ setOcrBusy(false); }
+}
+
+/* ----- layar review ----- */
+function renderOcrReview(){
+  const target=$("ocr-target").value, raw=$("ocr-raw").value.trim();
+  const wrap=$("ocr-review"), box=$("ocr-rows"), info=$("ocr-info");
+  if(!raw){ wrap.classList.add("hidden"); box.innerHTML=""; return; }
+  let html="", total=0, matched=0;
+
+  if(target==="gramasi"){
+    const rows=parseGramasi(raw);
+    const opts=sel=>`<option value="">— pilih bahan —</option>`+osengItems.map(o=>`<option value="${o.id}" ${o.id===sel?"selected":""}>${esc(o.reportName)}</option>`).join("");
+    rows.forEach(r=>{
+      total++; if(r.itemId) matched++;
+      html+=`<div class="ocr-row ${r.itemId?"":"unmatched"}" data-kind="gram">
+        <input type="checkbox" class="ocr-chk" ${r.itemId?"checked":""}>
+        <div class="flex-1 space-y-2 min-w-0">
+          <div class="text-[10px] font-bold text-[#5e6d67] truncate">${esc(r.raw)}</div>
+          <select class="ocr-sel">${opts(r.itemId)}</select>
+          <div class="flex gap-2 items-center">
+            <input type="number" step="any" class="ocr-gr text-center" value="${esc(r.gr)}" placeholder="Gram">
+            <span class="text-xs font-black">➡️</span>
+            <input type="text" inputmode="decimal" class="ocr-pkt text-center" value="${esc(r.pkt)}" placeholder="Paket">
+          </div>
+        </div>
+      </div>`;
+    });
+  } else {
+    const rows=parseGeneric(raw,target);
+    const cands=ocrSelectCandidates(target);
+    rows.forEach(r=>{
+      total++; if(r.key) matched++;
+      const opts=`<option value="">— pilih isian —</option>`+cands.map(c=>`<option value="${esc(c.key)}" ${c.key===r.key?"selected":""}>${esc(c.label)}${c.unit?` (${esc(c.unit)})`:""}</option>`).join("");
+      html+=`<div class="ocr-row ${r.key?"":"unmatched"}" data-kind="field">
+        <input type="checkbox" class="ocr-chk" ${r.key?"checked":""}>
+        <div class="flex-1 space-y-2 min-w-0">
+          <div class="text-[10px] font-bold text-[#5e6d67] truncate">${esc(r.raw)}</div>
+          <select class="ocr-sel">${opts}</select>
+        </div>
+        <input type="text" inputmode="decimal" class="ocr-val w-24 text-center" value="${esc(r.val)}">
+      </div>`;
+    });
+  }
+
+  box.innerHTML=html;
+  wrap.classList.remove("hidden");
+  $("ocr-apply").textContent=ocrSettings.genreport?"✅ Terapkan & Buat Laporan":"✅ Terapkan ke Form";
+  info.textContent= total
+    ? `${total} baris terbaca, ${matched} cocok otomatis. Baris merah muda belum dikenali: pilih isian yang benar atau biarkan tidak dicentang. Cek angkanya sebelum diterapkan.`
+    : "Tidak ada baris dengan pola nama + angka. Edit teks di atas lalu tekan Proses Ulang Teks, atau coba foto lain.";
+}
+
+function applyOcr(){
+  const target=$("ocr-target").value;
+  let n=0;
+  document.querySelectorAll("#ocr-rows .ocr-row").forEach(row=>{
+    if(!row.querySelector(".ocr-chk").checked) return;
+    if(row.dataset.kind==="gram"){
+      const id=row.querySelector(".ocr-sel").value;
+      const gr=row.querySelector(".ocr-gr").value.trim();
+      const pkt=row.querySelector(".ocr-pkt").value.trim();
+      if(!id||gr===""||pkt==="") return;
+      appendGramasi(id,gr,pkt); n++;
+    } else {
+      const key=row.querySelector(".ocr-sel").value;
+      let v=row.querySelector(".ocr-val").value.trim();
+      const el=key?$(key):null;
+      if(!el||v==="") return;
+      if(el.type==="number") v=v.replace(",",".");
+      el.value=v; n++;
+    }
+  });
+  saveState(); updateGramasiTotals();
+  if(!n){ showModal("Belum ada yang diterapkan","Centang baris yang benar dan pastikan isiannya sudah dipilih.","⚠️"); return; }
+  if(ocrSettings.genreport){ generateReports(); return; }
+  const dest={stok:"stok",pasar:"pasar",datang:"datang",gramasi:"gramasi",sisadp:"gramasi",pakai:"operasional"}[target]||"operasional";
+  switchTab(dest);
+  showModal("Berhasil!",`${n} isian dari foto sudah masuk ke form. Cek sekali lagi lalu buat laporan.`,"📷");
+}
+
+function initOcrUI(){
+  $("ocr-target").value=ocrSettings.target||"stok";
+  $("ocr-engine").value=ocrSettings.engine||"tesseract";
+  $("ocr-key").value=ocrSettings.apiKey||"";
+  $("ocr-model").value=ocrSettings.model||"claude-sonnet-5-5";
+  $("ocr-auto").checked=!!ocrSettings.auto;
+  $("ocr-genreport").checked=!!ocrSettings.genreport;
+
+  $("ocr-target").addEventListener("change",()=>{ ocrSettings.target=$("ocr-target").value; saveOcrSettings(); renderOcrReview(); });
+  $("ocr-engine").addEventListener("change",()=>{ ocrSettings.engine=$("ocr-engine").value; saveOcrSettings(); });
+  $("ocr-key").addEventListener("input",()=>{ ocrSettings.apiKey=$("ocr-key").value.trim(); saveOcrSettings(); });
+  $("ocr-model").addEventListener("input",()=>{ ocrSettings.model=$("ocr-model").value.trim(); saveOcrSettings(); });
+  $("ocr-auto").addEventListener("change",()=>{ ocrSettings.auto=$("ocr-auto").checked; saveOcrSettings(); });
+  $("ocr-genreport").addEventListener("change",()=>{ ocrSettings.genreport=$("ocr-genreport").checked; saveOcrSettings(); $("ocr-apply").textContent=ocrSettings.genreport?"✅ Terapkan & Buat Laporan":"✅ Terapkan ke Form"; });
+  $("ocr-clearkey").addEventListener("click",()=>{ ocrSettings.apiKey=""; $("ocr-key").value=""; saveOcrSettings(); showModal("Dihapus","API key sudah dihapus dari browser ini.","🗑️"); });
+
+  $("ocr-cam").addEventListener("click",()=>$("ocr-file-cam").click());
+  $("ocr-gal").addEventListener("click",()=>$("ocr-file-gal").click());
+  ["ocr-file-cam","ocr-file-gal"].forEach(id=>$(id).addEventListener("change",e=>{
+    const f=e.target.files&&e.target.files[0]; e.target.value="";
+    if(f) runOcr(f);
+  }));
+  $("ocr-reparse").addEventListener("click",renderOcrReview);
+  $("ocr-apply").addEventListener("click",applyOcr);
+}
+
 /* ---------- INIT & LISTENERS ---------- */
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>switchTab(b.dataset.tab)));
 document.addEventListener("input",e=>{ if(e.target.matches("input[id],textarea[id],select[id]") || e.target.classList.contains("gram-input") || e.target.classList.contains("pkt-input")) saveState(); });
 $("modal-close").addEventListener("click", () => { const cb=confirmCb; confirmCb=null; closeModal(); if(cb) cb(); });
 $("modal-cancel").addEventListener("click", () => { confirmCb=null; closeModal(); });
 $("err-close").addEventListener("click", () => $("err-banner").classList.add("hidden"));
+$("date-today-btn").addEventListener("click", () => { $("global-date").value=todayISO(); saveState(); });
 
 $("search-stok").addEventListener("input", e => {
   const q = e.target.value.toLowerCase().trim();
@@ -962,6 +1513,7 @@ document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",(
 
 function init(){
   renderDynamicInputs();
+  initOcrUI();
   restoreState();
   updateSummary();
   setStatus();
